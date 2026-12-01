@@ -60,6 +60,9 @@ class AssistantOverlayActivity : ComponentActivity() {
                 val showOverlaySwitch by viewModel.showOverlaySwitch.collectAsStateWithLifecycle()
                 val headerButtonAction by viewModel.headerButtonAction.collectAsStateWithLifecycle()
                 val headerButtonLongPressAction by viewModel.headerButtonLongPressAction.collectAsStateWithLifecycle()
+                val gridColumns by viewModel.gridColumns.collectAsStateWithLifecycle()
+                val iconSize by viewModel.iconSize.collectAsStateWithLifecycle()
+                val textSizeSp by viewModel.textSizeSp.collectAsStateWithLifecycle()
 
                 AssistantOverlayScreen(
                     apps                        = apps,
@@ -68,6 +71,9 @@ class AssistantOverlayActivity : ComponentActivity() {
                     allApps                     = allApps,
                     appLists                    = appLists,
                     activeListId                = activeListId,
+                    gridColumns                 = gridColumns,
+                    iconSize                    = iconSize,
+                    textSizeSp                  = textSizeSp,
                     swipeToChangeList           = swipeToChangeList,
                     showOverlaySwitch           = showOverlaySwitch,
                     headerButtonAction          = headerButtonAction,

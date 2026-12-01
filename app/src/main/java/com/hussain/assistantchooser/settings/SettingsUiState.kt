@@ -1,5 +1,6 @@
 package com.hussain.assistantchooser.settings
 
+import com.hussain.assistantchooser.core.OverlayIconSize
 import com.hussain.assistantchooser.core.OverlayHeaderButtonAction
 import com.hussain.assistantchooser.core.OverlaySource
 import com.hussain.assistantchooser.core.ThemeMode
@@ -15,6 +16,9 @@ data class SettingsUiState(
     val themedIconMode: ThemedIconMode = ThemedIconMode.OFF,
     val tileOpenOverlay: Boolean = true,
     val overlaySource: OverlaySource = OverlaySource.ASSISTANT_APPS,
+    val gridColumns: Int = 4,
+    val iconSize: OverlayIconSize = OverlayIconSize.MEDIUM,
+    val textSizeSp: Float = 11f,
     val swipeToChangeList: Boolean = true,
     val showOverlaySwitch: Boolean = true,
     val headerButtonAction: OverlayHeaderButtonAction = OverlayHeaderButtonAction.APP,

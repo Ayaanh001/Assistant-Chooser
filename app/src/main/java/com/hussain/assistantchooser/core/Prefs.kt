@@ -21,3 +21,29 @@ const val KEY_OVERLAY_HEADER_BUTTON            = "overlay_header_button"
 const val KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS = "overlay_header_button_long_press"
 const val KEY_OVERLAY_THIRD_BUTTON            = KEY_OVERLAY_HEADER_BUTTON
 const val KEY_OVERLAY_THIRD_BUTTON_LONG_PRESS = KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS
+const val KEY_OVERLAY_GRID_COLUMNS            = "overlay_grid_columns"
+const val KEY_OVERLAY_ICON_SIZE               = "overlay_icon_size"
+const val KEY_OVERLAY_TEXT_SIZE               = "overlay_text_size"
+
+fun getTextSizeKey(columns: Int, iconSize: OverlayIconSize): String =
+    "${KEY_OVERLAY_TEXT_SIZE}_${columns}_${iconSize.name}"
+
+fun getDefaultTextSizeSp(columns: Int, iconSize: OverlayIconSize): Float {
+    return when (columns) {
+        5 -> when (iconSize) {
+            OverlayIconSize.LARGE -> 8.5f
+            OverlayIconSize.MEDIUM -> 9.5f
+            OverlayIconSize.SMALL -> 10f
+        }
+        4 -> when (iconSize) {
+            OverlayIconSize.LARGE -> 10f
+            OverlayIconSize.MEDIUM -> 11f
+            OverlayIconSize.SMALL -> 11.5f
+        }
+        else -> when (iconSize) { // 3 columns
+            OverlayIconSize.LARGE -> 11.5f
+            OverlayIconSize.MEDIUM -> 12f
+            OverlayIconSize.SMALL -> 12.5f
+        }
+    }
+}

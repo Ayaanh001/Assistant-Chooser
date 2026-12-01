@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.hussain.assistantchooser.core.AppCache
 import com.hussain.assistantchooser.core.AssistantApp
 import com.hussain.assistantchooser.core.CustomAppListManager
+import com.hussain.assistantchooser.core.getDefaultTextSizeSp
+import com.hussain.assistantchooser.core.getTextSizeKey
 import com.hussain.assistantchooser.core.KEY_CLOSE_AFTER_LAUNCH
 import com.hussain.assistantchooser.core.KEY_OPEN_APP
 import com.hussain.assistantchooser.core.KEY_OVERLAY_HEADER_BUTTON
@@ -17,9 +19,13 @@ import com.hussain.assistantchooser.core.KEY_SHOW_APP_NAME
 import com.hussain.assistantchooser.core.KEY_SHOW_OVERLAY_SWITCH
 import com.hussain.assistantchooser.core.KEY_SWIPE_TO_CHANGE_LIST
 import com.hussain.assistantchooser.core.KEY_THEMED_ICONS
+import com.hussain.assistantchooser.core.KEY_OVERLAY_GRID_COLUMNS
+import com.hussain.assistantchooser.core.KEY_OVERLAY_ICON_SIZE
+import com.hussain.assistantchooser.core.KEY_OVERLAY_TEXT_SIZE
 import com.hussain.assistantchooser.core.KEY_THEME_MODE
 import com.hussain.assistantchooser.core.KEY_USE_SYSTEM_FONT
 import com.hussain.assistantchooser.core.OverlayHeaderButtonAction
+import com.hussain.assistantchooser.core.OverlayIconSize
 import com.hussain.assistantchooser.core.OverlaySource
 import com.hussain.assistantchooser.core.PREFS_NAME
 import com.hussain.assistantchooser.core.ThemeMode
@@ -75,6 +81,22 @@ class OverlayViewModel(application: Application) : AndroidViewModel(application)
         ThemedIconMode.fromString(prefs.getString(KEY_THEMED_ICONS, null))
     )
     val themedIconMode: StateFlow<ThemedIconMode> = _themedIconMode.asStateFlow()
+
+    private fun resolveTextSize(cols: Int, size: OverlayIconSize): Float {
+        val saved = prefs.getFloat(getTextSizeKey(cols, size), -1f)
+        return if (saved > 0f) saved else getDefaultTextSizeSp(cols, size)
+    }
+
+    private val _gridColumns = MutableStateFlow(prefs.getInt(KEY_OVERLAY_GRID_COLUMNS, 4))
+    val gridColumns: StateFlow<Int> = _gridColumns.asStateFlow()
+
+    private val _iconSize = MutableStateFlow(
+        OverlayIconSize.fromString(prefs.getString(KEY_OVERLAY_ICON_SIZE, null))
+    )
+    val iconSize: StateFlow<OverlayIconSize> = _iconSize.asStateFlow()
+
+    private val _textSizeSp = MutableStateFlow(resolveTextSize(_gridColumns.value, _iconSize.value))
+    val textSizeSp: StateFlow<Float> = _textSizeSp.asStateFlow()
 
     private val _swipeToChangeList = MutableStateFlow(prefs.getBoolean(KEY_SWIPE_TO_CHANGE_LIST, true))
     val swipeToChangeList: StateFlow<Boolean> = _swipeToChangeList.asStateFlow()
@@ -138,6 +160,19 @@ class OverlayViewModel(application: Application) : AndroidViewModel(application)
             }
             KEY_SWIPE_TO_CHANGE_LIST -> {
                 _swipeToChangeList.value = sharedPreferences.getBoolean(KEY_SWIPE_TO_CHANGE_LIST, true)
+            }
+            KEY_OVERLAY_GRID_COLUMNS -> {
+                val cols = sharedPreferences.getInt(KEY_OVERLAY_GRID_COLUMNS, 4)
+                _gridColumns.value = cols
+                _textSizeSp.value = resolveTextSize(cols, _iconSize.value)
+            }
+            KEY_OVERLAY_ICON_SIZE -> {
+                val size = OverlayIconSize.fromString(sharedPreferences.getString(KEY_OVERLAY_ICON_SIZE, null))
+                _iconSize.value = size
+                _textSizeSp.value = resolveTextSize(_gridColumns.value, size)
+            }
+            KEY_OVERLAY_TEXT_SIZE -> {
+                _textSizeSp.value = resolveTextSize(_gridColumns.value, _iconSize.value)
             }
             KEY_THEMED_ICONS -> {
                 _themedIconMode.value = ThemedIconMode.fromString(sharedPreferences.getString(KEY_THEMED_ICONS, null))

@@ -11,8 +11,10 @@ import com.hussain.assistantchooser.core.CustomAppList
 import com.hussain.assistantchooser.core.CustomAppListManager
 import com.hussain.assistantchooser.core.KEY_CLOSE_AFTER_LAUNCH
 import com.hussain.assistantchooser.core.KEY_OPEN_APP
+import com.hussain.assistantchooser.core.KEY_OVERLAY_GRID_COLUMNS
 import com.hussain.assistantchooser.core.KEY_OVERLAY_HEADER_BUTTON
 import com.hussain.assistantchooser.core.KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS
+import com.hussain.assistantchooser.core.KEY_OVERLAY_ICON_SIZE
 import com.hussain.assistantchooser.core.KEY_OVERLAY_SOURCE
 import com.hussain.assistantchooser.core.KEY_SHOW_APP_NAME
 import com.hussain.assistantchooser.core.KEY_SHOW_OVERLAY_SWITCH
@@ -23,10 +25,13 @@ import com.hussain.assistantchooser.core.KEY_THEME_MODE
 import com.hussain.assistantchooser.core.KEY_TILE_OPEN_OVERLAY
 import com.hussain.assistantchooser.core.KEY_USE_SYSTEM_FONT
 import com.hussain.assistantchooser.core.OverlayHeaderButtonAction
+import com.hussain.assistantchooser.core.OverlayIconSize
 import com.hussain.assistantchooser.core.OverlaySource
 import com.hussain.assistantchooser.core.PREFS_NAME
 import com.hussain.assistantchooser.core.ThemeMode
 import com.hussain.assistantchooser.core.ThemedIconMode
+import com.hussain.assistantchooser.core.getDefaultTextSizeSp
+import com.hussain.assistantchooser.core.getTextSizeKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -101,6 +106,11 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun readUiStateFromPrefs(): SettingsUiState {
+        val gridColumns = prefs.getInt(KEY_OVERLAY_GRID_COLUMNS, 4)
+        val iconSize = OverlayIconSize.fromString(prefs.getString(KEY_OVERLAY_ICON_SIZE, null))
+        val savedTextSize = prefs.getFloat(getTextSizeKey(gridColumns, iconSize), -1f)
+        val textSizeSp = if (savedTextSize > 0f) savedTextSize else getDefaultTextSizeSp(gridColumns, iconSize)
+
         return SettingsUiState(
             themeMode = ThemeMode.fromString(prefs.getString(KEY_THEME_MODE, null)),
             useSystemFont = prefs.getBoolean(KEY_USE_SYSTEM_FONT, false),
@@ -111,6 +121,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             themedIconMode = ThemedIconMode.fromString(prefs.getString(KEY_THEMED_ICONS, null)),
             tileOpenOverlay = prefs.getBoolean(KEY_TILE_OPEN_OVERLAY, true),
             overlaySource = OverlaySource.fromString(prefs.getString(KEY_OVERLAY_SOURCE, null)),
+            gridColumns = gridColumns,
+            iconSize = iconSize,
+            textSizeSp = textSizeSp,
             swipeToChangeList = prefs.getBoolean(KEY_SWIPE_TO_CHANGE_LIST, true),
             showOverlaySwitch = prefs.getBoolean(KEY_SHOW_OVERLAY_SWITCH, true),
             headerButtonAction = OverlayHeaderButtonAction.fromString(prefs.getString(KEY_OVERLAY_HEADER_BUTTON, null)),
@@ -164,6 +177,29 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     fun setOverlaySource(source: OverlaySource) {
         prefs.edit().putString(KEY_OVERLAY_SOURCE, source.name).apply()
         _uiState.update { it.copy(overlaySource = source) }
+    }
+
+    fun setGridColumns(columns: Int) {
+        prefs.edit().putInt(KEY_OVERLAY_GRID_COLUMNS, columns).apply()
+        val currentIconSize = _uiState.value.iconSize
+        val savedTextSize = prefs.getFloat(getTextSizeKey(columns, currentIconSize), -1f)
+        val textSizeSp = if (savedTextSize > 0f) savedTextSize else getDefaultTextSizeSp(columns, currentIconSize)
+        _uiState.update { it.copy(gridColumns = columns, textSizeSp = textSizeSp) }
+    }
+
+    fun setIconSize(size: OverlayIconSize) {
+        prefs.edit().putString(KEY_OVERLAY_ICON_SIZE, size.name).apply()
+        val currentColumns = _uiState.value.gridColumns
+        val savedTextSize = prefs.getFloat(getTextSizeKey(currentColumns, size), -1f)
+        val textSizeSp = if (savedTextSize > 0f) savedTextSize else getDefaultTextSizeSp(currentColumns, size)
+        _uiState.update { it.copy(iconSize = size, textSizeSp = textSizeSp) }
+    }
+
+    fun setTextSizeSp(sp: Float) {
+        val currentColumns = _uiState.value.gridColumns
+        val currentIconSize = _uiState.value.iconSize
+        prefs.edit().putFloat(getTextSizeKey(currentColumns, currentIconSize), sp).apply()
+        _uiState.update { it.copy(textSizeSp = sp) }
     }
 
     fun setSwipeToChangeList(swipe: Boolean) {

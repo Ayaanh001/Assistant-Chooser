@@ -25,6 +25,10 @@ import com.hussain.assistantchooser.core.KEY_USE_SYSTEM_FONT
 import com.hussain.assistantchooser.core.OverlayHeaderButtonAction
 import com.hussain.assistantchooser.core.OverlaySource
 import com.hussain.assistantchooser.core.OverlayThirdButtonAction
+import com.hussain.assistantchooser.core.KEY_OVERLAY_GRID_COLUMNS
+import com.hussain.assistantchooser.core.KEY_OVERLAY_ICON_SIZE
+import com.hussain.assistantchooser.core.getTextSizeKey
+import com.hussain.assistantchooser.core.OverlayIconSize
 import com.hussain.assistantchooser.core.PREFS_NAME
 import com.hussain.assistantchooser.core.ThemeMode
 import com.hussain.assistantchooser.core.ThemedIconMode
@@ -77,6 +81,20 @@ object BackupUtils {
                 put(KEY_SHOW_OVERLAY_SWITCH, prefs.getBoolean(KEY_SHOW_OVERLAY_SWITCH, true))
                 put(KEY_OVERLAY_HEADER_BUTTON, prefs.getString(KEY_OVERLAY_HEADER_BUTTON, OverlayHeaderButtonAction.APP.name))
                 put(KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS, prefs.getString(KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS, OverlayHeaderButtonAction.SETTINGS.name))
+                put(KEY_OVERLAY_GRID_COLUMNS, prefs.getInt(KEY_OVERLAY_GRID_COLUMNS, 4))
+                put(KEY_OVERLAY_ICON_SIZE, prefs.getString(KEY_OVERLAY_ICON_SIZE, OverlayIconSize.MEDIUM.name))
+                val textSizesObj = JSONObject()
+                for (col in listOf(3, 4, 5)) {
+                    for (size in OverlayIconSize.entries) {
+                        val key = getTextSizeKey(col, size)
+                        if (prefs.contains(key)) {
+                            textSizesObj.put(key, prefs.getFloat(key, -1f).toDouble())
+                        }
+                    }
+                }
+                if (textSizesObj.length() > 0) {
+                    put("text_sizes_by_combo", textSizesObj)
+                }
                 put(KEY_THEME_MODE, prefs.getString(KEY_THEME_MODE, ThemeMode.AUTO.name))
                 put(KEY_USE_SYSTEM_FONT, prefs.getBoolean(KEY_USE_SYSTEM_FONT, false))
             }
@@ -145,6 +163,16 @@ object BackupUtils {
             else if (appSettings.has(KEY_OVERLAY_THIRD_BUTTON)) edit.putString(KEY_OVERLAY_HEADER_BUTTON, appSettings.getString(KEY_OVERLAY_THIRD_BUTTON))
             if (appSettings.has(KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS)) edit.putString(KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS, appSettings.getString(KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS))
             else if (appSettings.has(KEY_OVERLAY_THIRD_BUTTON_LONG_PRESS)) edit.putString(KEY_OVERLAY_HEADER_BUTTON_LONG_PRESS, appSettings.getString(KEY_OVERLAY_THIRD_BUTTON_LONG_PRESS))
+            if (appSettings.has(KEY_OVERLAY_GRID_COLUMNS)) edit.putInt(KEY_OVERLAY_GRID_COLUMNS, appSettings.getInt(KEY_OVERLAY_GRID_COLUMNS))
+            if (appSettings.has(KEY_OVERLAY_ICON_SIZE)) edit.putString(KEY_OVERLAY_ICON_SIZE, appSettings.getString(KEY_OVERLAY_ICON_SIZE))
+            if (appSettings.has("text_sizes_by_combo")) {
+                val obj = appSettings.getJSONObject("text_sizes_by_combo")
+                val keys = obj.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    edit.putFloat(key, obj.getDouble(key).toFloat())
+                }
+            }
             if (appSettings.has(KEY_USE_SYSTEM_FONT)) edit.putBoolean(KEY_USE_SYSTEM_FONT, appSettings.getBoolean(KEY_USE_SYSTEM_FONT))
 
             if (appSettings.has(KEY_THEME_MODE)) edit.putString(KEY_THEME_MODE, appSettings.getString(KEY_THEME_MODE))

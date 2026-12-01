@@ -89,6 +89,9 @@ class SettingsActivity : ComponentActivity() {
                         onToggleShowAppName = viewModel::setShowAppName,
                         onToggleTileOpenOverlay = viewModel::setTileOpenOverlay,
                         onToggleSwipeToChangeList = viewModel::setSwipeToChangeList,
+                        onGridColumnsChange = viewModel::setGridColumns,
+                        onIconSizeChange = viewModel::setIconSize,
+                        onTextSizeSpChange = viewModel::setTextSizeSp,
                         onThemedIconModeChange = viewModel::setThemedIconMode,
                         onCheckUpdate = viewModel::checkForUpdates,
                         onExport = { exportCustom, exportSettings ->

@@ -105,6 +105,9 @@ fun AssistantOverlayScreen(
     onHeaderButtonLongClick: () -> Unit = {},
     showAppName: Boolean,
     themedIcons: Boolean,
+    gridColumns: Int = 4,
+    iconSize: com.hussain.assistantchooser.core.OverlayIconSize = com.hussain.assistantchooser.core.OverlayIconSize.MEDIUM,
+    textSizeSp: Float = 11f,
     isPreview: Boolean = false
 ) {
     val initialPage = remember(appLists, activeListId) {
@@ -204,6 +207,9 @@ fun AssistantOverlayScreen(
             onOpenApp = onOpenApp,
             showAppName = showAppName,
             themedIcons = themedIcons,
+            gridColumns = gridColumns,
+            iconSize = iconSize,
+            textSizeSp = textSizeSp,
             isPreview = true
         )
     } else {
@@ -249,6 +255,9 @@ fun AssistantOverlayScreen(
                 onOpenApp = onOpenApp,
                 showAppName = showAppName,
                 themedIcons = themedIcons,
+                gridColumns = gridColumns,
+                iconSize = iconSize,
+                textSizeSp = textSizeSp,
                 isPreview = false
             )
         }
@@ -281,14 +290,17 @@ private fun OverlayCard(
     onOpenApp: () -> Unit,
     showAppName: Boolean,
     themedIcons: Boolean,
+    gridColumns: Int = 4,
+    iconSize: com.hussain.assistantchooser.core.OverlayIconSize = com.hussain.assistantchooser.core.OverlayIconSize.MEDIUM,
+    textSizeSp: Float = 11f,
     isPreview: Boolean
 ) {
-    val gridMaxHeight = if (isPreview) 280.dp else 360.dp
+    val gridMaxHeight = if (isPreview) 320.dp else 420.dp
     val headerHorizontalPadding = if (isPreview) 14.dp else 18.dp
-    val contentPaddingHorizontal = if (isPreview) 8.dp else 12.dp
-    val gridHorizontalPadding = if (isPreview) 6.dp else 10.dp
-    val gridHorizontalSpacing = if (isPreview) 6.dp else 10.dp
-    val gridVerticalSpacing = if (isPreview) 8.dp else 12.dp
+    val contentPaddingHorizontal = if (isPreview) 6.dp else 10.dp
+    val gridHorizontalPadding = if (gridColumns >= 5) 2.dp else (if (isPreview) 6.dp else 10.dp)
+    val gridHorizontalSpacing = if (gridColumns >= 5) 2.dp else (if (isPreview) 6.dp else 10.dp)
+    val gridVerticalSpacing = if (isPreview) 6.dp else 10.dp
 
     Card(
         modifier = modifier
@@ -470,8 +482,10 @@ private fun OverlayCard(
                     when {
                         isLoading -> {
                             SkeletonOverlayGrid(
-                                count       = 8,
-                                showAppName = showAppName
+                                showAppName = showAppName,
+                                gridColumns = gridColumns,
+                                iconSize    = iconSize,
+                                textSizeSp  = textSizeSp
                             )
                         }
                         isCustomMode && swipeToChangeList && appLists.isNotEmpty() -> {
@@ -500,7 +514,7 @@ private fun OverlayCard(
                                     }
                                 } else {
                                     LazyVerticalGrid(
-                                        columns               = GridCells.Fixed(4),
+                                        columns               = GridCells.Fixed(gridColumns),
                                         modifier              = Modifier
                                             .fillMaxWidth()
                                             .heightIn(max = gridMaxHeight),
@@ -514,6 +528,9 @@ private fun OverlayCard(
                                                 showAppName = showAppName,
                                                 themedIcons = themedIcons,
                                                 haptic      = haptic,
+                                                gridColumns = gridColumns,
+                                                iconSize    = iconSize,
+                                                textSizeSp  = textSizeSp,
                                                 onClick     = {
                                                     if (app.packageName == OWN_PACKAGE) onOpenApp()
                                                     else onAppClick(app.packageName)
@@ -550,7 +567,7 @@ private fun OverlayCard(
 
                         else -> {
                             LazyVerticalGrid(
-                                columns               = GridCells.Fixed(4),
+                                columns               = GridCells.Fixed(gridColumns),
                                 modifier              = Modifier
                                     .fillMaxWidth()
                                     .heightIn(max = gridMaxHeight),
@@ -564,6 +581,9 @@ private fun OverlayCard(
                                         showAppName = showAppName,
                                         themedIcons = themedIcons,
                                         haptic      = haptic,
+                                        gridColumns = gridColumns,
+                                        iconSize    = iconSize,
+                                        textSizeSp  = textSizeSp,
                                         onClick     = {
                                             if (app.packageName == OWN_PACKAGE) onOpenApp()
                                             else onAppClick(app.packageName)

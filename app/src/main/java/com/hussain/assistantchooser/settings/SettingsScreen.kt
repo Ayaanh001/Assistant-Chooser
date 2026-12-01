@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import com.hussain.assistantchooser.BuildConfig
 import com.hussain.assistantchooser.core.AssistantApp
 import com.hussain.assistantchooser.core.CustomAppList
+import com.hussain.assistantchooser.core.OverlayIconSize
 import com.hussain.assistantchooser.core.OverlayHeaderButtonAction
 import com.hussain.assistantchooser.core.OverlaySource
 import com.hussain.assistantchooser.core.ThemeMode
@@ -99,6 +100,9 @@ fun SettingsScreen(
     onToggleShowAppName: (Boolean) -> Unit,
     onToggleTileOpenOverlay: (Boolean) -> Unit,
     onToggleSwipeToChangeList: (Boolean) -> Unit,
+    onGridColumnsChange: (Int) -> Unit = {},
+    onIconSizeChange: (OverlayIconSize) -> Unit = {},
+    onTextSizeSpChange: (Float) -> Unit = {},
     onThemedIconModeChange: (ThemedIconMode) -> Unit,
     onCheckUpdate: () -> Unit,
     onExport: (exportCustomApps: Boolean, exportSettings: Boolean) -> Unit,
@@ -495,6 +499,9 @@ fun SettingsScreen(
                         onToggleShowAppName = onToggleShowAppName,
                         onToggleTileOpenOverlay = onToggleTileOpenOverlay,
                         onToggleSwipeToChangeList = onToggleSwipeToChangeList,
+                        onGridColumnsChange = onGridColumnsChange,
+                        onIconSizeChange = onIconSizeChange,
+                        onTextSizeSpChange = onTextSizeSpChange,
                         onExportClick = { showExportDialog = true },
                         onImportClick = { importLauncher.launch(arrayOf("*/*")) },
                         onShowChangelog = { showChangelog = true },

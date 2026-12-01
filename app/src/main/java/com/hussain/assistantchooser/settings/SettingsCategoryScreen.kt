@@ -66,6 +66,7 @@ import com.hussain.assistantchooser.R
 import com.hussain.assistantchooser.core.AssistantApp
 import com.hussain.assistantchooser.core.CustomAppList
 import com.hussain.assistantchooser.core.OverlayHeaderButtonAction
+import com.hussain.assistantchooser.core.OverlayIconSize
 import com.hussain.assistantchooser.core.OverlaySource
 import com.hussain.assistantchooser.core.ThemeMode
 import com.hussain.assistantchooser.core.ThemedIconMode
@@ -98,6 +99,9 @@ fun SettingsCategoryScreen(
     onToggleShowAppName: (Boolean) -> Unit,
     onToggleTileOpenOverlay: (Boolean) -> Unit,
     onToggleSwipeToChangeList: (Boolean) -> Unit,
+    onGridColumnsChange: (Int) -> Unit = {},
+    onIconSizeChange: (OverlayIconSize) -> Unit = {},
+    onTextSizeSpChange: (Float) -> Unit = {},
     onExportClick: () -> Unit,
     onImportClick: () -> Unit,
     onShowChangelog: () -> Unit,
@@ -182,6 +186,9 @@ fun SettingsCategoryScreen(
                     },
                     showAppName = uiState.showAppName,
                     themedIcons = (uiState.themedIconMode == ThemedIconMode.OVERLAY_ONLY || uiState.themedIconMode == ThemedIconMode.BOTH),
+                    gridColumns = uiState.gridColumns,
+                    iconSize = uiState.iconSize,
+                    textSizeSp = uiState.textSizeSp,
                     isPreview = true
                 )
             }
@@ -195,8 +202,48 @@ fun SettingsCategoryScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 item {
-                    SettingsSubsection(title = "Overlay Settings") {
-                        GroupSurface(count = 7) { index, shape ->
+                    SettingsSubsection(title = "Grid Appearance") {
+                        val count = if (uiState.showAppName) 4 else 3
+                        GroupSurface(count = count) { index, shape ->
+                            when (index) {
+                                0 -> GridColumnsGroupItem(
+                                    selectedColumns = uiState.gridColumns,
+                                    onColumnsChange = onGridColumnsChange,
+                                    shape = shape
+                                )
+                                1 -> IconSizeGroupItem(
+                                    selectedSize = uiState.iconSize,
+                                    onSizeChange = onIconSizeChange,
+                                    shape = shape
+                                )
+                                2 -> SwitchSettingItem(
+                                    title = "Show app names",
+                                    subtitle = "Display app name below each icon in overlay",
+                                    checked = uiState.showAppName,
+                                    onCheckedChange = onToggleShowAppName,
+                                    icon = Icons.Default.Visibility,
+                                    iconColor = Color(0xFF00BCD4),
+                                    shape = shape
+                                )
+                                3 -> SliderSettingsItem(
+                                    title = "App Text Size",
+                                    subtitle = "Adjust label font size in overlay grid",
+                                    value = uiState.textSizeSp,
+                                    valueRange = 8f..15f,
+                                    steps = 13,
+                                    onValueChange = onTextSizeSpChange,
+                                    icon = Icons.Default.TextFields,
+                                    iconColor = Color(0xFF009688),
+                                    valueFormatter = { "${it.toInt()} sp" },
+                                    shape = shape
+                                )
+                            }
+                        }
+                    }
+                }
+                item {
+                    SettingsSubsection(title = "Overlay Actions & Behaviour") {
+                        GroupSurface(count = 6) { index, shape ->
                             when (index) {
                                 0 -> SelectorSettingItem(
                                     title = "App Source for Overlay",
@@ -207,16 +254,7 @@ fun SettingsCategoryScreen(
                                     iconColor = Color(0xFF673AB7),
                                     shape = shape
                                 )
-                                1 -> SwitchSettingItem(
-                                    title = "Show switch source button",
-                                    subtitle = "Display button in overlay to switch between Assistant & Custom Apps",
-                                    checked = uiState.showOverlaySwitch,
-                                    onCheckedChange = onToggleShowOverlaySwitch,
-                                    icon = Icons.Default.SwapHoriz,
-                                    iconColor = Color(0xFF9C27B0),
-                                    shape = shape
-                                )
-                                2 -> SelectorSettingItem(
+                                1 -> SelectorSettingItem(
                                     title = "Header action button",
                                     subtitle = "Action when top-right button in overlay is tapped",
                                     selectedOptionText = when (uiState.headerButtonAction) {
@@ -235,7 +273,7 @@ fun SettingsCategoryScreen(
                                     iconColor = Color(0xFF3F51B5),
                                     shape = shape
                                 )
-                                3 -> SelectorSettingItem(
+                                2 -> SelectorSettingItem(
                                     title = "Header button long press",
                                     subtitle = "Action when top-right button in overlay is long-pressed",
                                     selectedOptionText = when (uiState.headerButtonLongPressAction) {
@@ -254,16 +292,16 @@ fun SettingsCategoryScreen(
                                     iconColor = Color(0xFF009688),
                                     shape = shape
                                 )
-                                4 -> SwitchSettingItem(
-                                    title = "Show app names",
-                                    subtitle = "Display app name below each icon in overlay",
-                                    checked = uiState.showAppName,
-                                    onCheckedChange = onToggleShowAppName,
-                                    icon = Icons.Default.Visibility,
-                                    iconColor = Color(0xFF00BCD4),
+                                3 -> SwitchSettingItem(
+                                    title = "Show switch source button",
+                                    subtitle = "Display button in overlay header to switch between Assistant & Custom Apps",
+                                    checked = uiState.showOverlaySwitch,
+                                    onCheckedChange = onToggleShowOverlaySwitch,
+                                    icon = Icons.Default.SwapHoriz,
+                                    iconColor = Color(0xFF9C27B0),
                                     shape = shape
                                 )
-                                5 -> SwitchSettingItem(
+                                4 -> SwitchSettingItem(
                                     title = "Swipe to change list",
                                     subtitle = "Swipe left or right in custom apps overlay to switch lists",
                                     checked = uiState.swipeToChangeList,
@@ -272,7 +310,7 @@ fun SettingsCategoryScreen(
                                     iconColor = Color(0xFFE91E63),
                                     shape = shape
                                 )
-                                6 -> SwitchSettingItem(
+                                5 -> SwitchSettingItem(
                                     title = "Tile opens Overlay",
                                     subtitle = "Quick settings tile will open overlay instead of main app",
                                     checked = uiState.tileOpenOverlay,
@@ -595,6 +633,170 @@ private fun VersionTileItem(
                     Icon(Icons.Default.Refresh, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Check updates")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun GridColumnsGroupItem(
+    selectedColumns: Int,
+    onColumnsChange: (Int) -> Unit,
+    shape: androidx.compose.ui.graphics.Shape
+) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = settingsTileColor(),
+        tonalElevation = 2.dp
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 12.dp, start = 4.dp)
+            ) {
+                Icon(
+                    Icons.Default.GridView,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = "Grid Columns",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            val options = listOf(3, 4, 5)
+            val count = options.size
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
+                options.forEachIndexed { index, option ->
+                    val isSelected = selectedColumns == option
+
+                    val buttonShapes = when {
+                        count == 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    }
+
+                    ToggleButton(
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        checked = isSelected,
+                        onCheckedChange = {
+                            if (it) {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                onColumnsChange(option)
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 4.dp),
+                        shapes = buttonShapes,
+                        colors = ToggleButtonDefaults.toggleButtonColors(
+                            checkedContainerColor = MaterialTheme.colorScheme.primary,
+                            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    ) {
+                        Text(
+                            text = "$option Columns",
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun IconSizeGroupItem(
+    selectedSize: OverlayIconSize,
+    onSizeChange: (OverlayIconSize) -> Unit,
+    shape: androidx.compose.ui.graphics.Shape
+) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = settingsTileColor(),
+        tonalElevation = 2.dp
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 12.dp, start = 4.dp)
+            ) {
+                Icon(
+                    Icons.Default.Apps,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = "Icon Size",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            val options = OverlayIconSize.entries
+            val count = options.size
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+            ) {
+                options.forEachIndexed { index, option ->
+                    val isSelected = selectedSize == option
+
+                    val buttonShapes = when {
+                        count == 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    }
+
+                    ToggleButton(
+                        modifier = Modifier.weight(1f).height(44.dp),
+                        checked = isSelected,
+                        onCheckedChange = {
+                            if (it) {
+                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                onSizeChange(option)
+                            }
+                        },
+                        contentPadding = PaddingValues(horizontal = 4.dp),
+                        shapes = buttonShapes,
+                        colors = ToggleButtonDefaults.toggleButtonColors(
+                            checkedContainerColor = MaterialTheme.colorScheme.primary,
+                            checkedContentColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    ) {
+                        Text(
+                            text = option.label,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
